@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/* Fraunces — display, headings only */
+@import '@fontsource/fraunces/400.css';
+@import '@fontsource/fraunces/400-italic.css';
+@import '@fontsource/fraunces/600.css';
+
+/* Source Serif 4 — body prose */
+@import '@fontsource/source-serif-4/400.css';
+@import '@fontsource/source-serif-4/400-italic.css';
+@import '@fontsource/source-serif-4/600.css';
+
+/* Mono fallbacks — nav, dates, tags, code (Berkeley Mono / SF Mono are local-only, these are the self-hosted fallback) */
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: 'Fraunces', ui-serif, serif;
+  --font-body: 'Source Serif 4', ui-serif, serif;
+  --font-mono:
+    'Berkeley Mono', SFMono-Regular, 'SF Mono', 'JetBrains Mono', 'IBM Plex Mono', ui-monospace,
+    monospace;
+
+  /* semantic tokens that flip with .dark, see :root / .dark below */
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-accent: var(--accent);
+  --color-rule: var(--rule);
+}
+
+:root {
+  color-scheme: light;
+  --surface: #f5ebdd;
+  --foreground: #3b2a20;
+  --foreground-muted: #8b7360;
+  --accent: #a9744f;
+  --rule: #e3d3be;
+}
+
+.dark {
+  color-scheme: dark;
+  --surface: #241a14;
+  --foreground: #f0e4d3;
+  --foreground-muted: #a98f76;
+  --accent: #d9a066;
+  --rule: #3a2c21;
+}
+
+.prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-quotes: var(--foreground-muted);
+  --tw-prose-quote-borders: var(--rule);
+  --tw-prose-hr: var(--rule);
+  --tw-prose-bullets: var(--foreground-muted);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-code: inherit;
+  --tw-prose-pre-bg: transparent;
+  font-family: var(--font-body);
+}
+
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.prose pre {
+  padding: 0;
+  border-radius: 0.375rem;
+  border: 1px solid var(--rule);
+}
+
+.prose pre code {
+  display: block;
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  background: var(--surface);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

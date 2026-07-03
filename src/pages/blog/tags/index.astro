@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+
+const posts = await getCollection('blog');
+const counts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+---
+
+<Layout title="Tags" description="Browse posts by tag.">
+  <h1 class="font-display text-3xl text-foreground">Tags</h1>
+
+  <ul class="mt-10 space-y-3">
+    {
+      tags.map(([tag, count]) => (
+        <li>
+          <a href={`/blog/tags/${tag}`} class="group flex items-baseline justify-between gap-4">
+            <span class="font-mono text-sm text-foreground transition-colors group-hover:text-accent">
+              #{tag}
+            </span>
+            <span class="font-mono text-xs text-foreground-muted">{count}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  {tags.length === 0 && <p class="mt-10 text-sm text-foreground-muted">No tags yet.</p>}
+</Layout>

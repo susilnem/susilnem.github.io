@@ -1,0 +1,52 @@
+---
+const avatarUrl = 'https://github.com/susilnem.png?size=80';
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/blog/tags', label: 'Tags' },
+];
+
+const path = Astro.url.pathname;
+
+function isActive(href: string) {
+  if (href === '/') return path === '/';
+  if (href === '/blog/tags') return path.startsWith('/blog/tags');
+  if (href === '/blog')
+    return path === '/blog' || (path.startsWith('/blog/') && !path.startsWith('/blog/tags'));
+  return false;
+}
+---
+
+<aside
+  class="flex w-full shrink-0 flex-row items-center gap-5 overflow-x-auto pb-1 lg:fixed lg:top-1/2 lg:left-[calc(50%_-_25.5rem)] lg:w-32 lg:-translate-y-1/2 lg:flex-col lg:items-center lg:gap-4 lg:overflow-visible lg:pb-0"
+>
+  <a href="/" class="relative flex shrink-0 justify-center lg:-top-3 lg:w-full">
+    <img
+      src={avatarUrl}
+      alt="Sushil Tiwari"
+      width={40}
+      height={40}
+      class="rounded-full"
+      loading="lazy"
+    />
+  </a>
+  <nav
+    class="flex flex-row items-center gap-5 font-body text-xs tracking-wider uppercase lg:flex-col lg:items-center lg:gap-4"
+  >
+    {
+      links.map((link) => (
+        <a
+          href={link.href}
+          class={`flex shrink-0 items-center gap-2 ${isActive(link.href) ? 'text-accent' : 'text-foreground-muted transition-colors hover:text-foreground'}`}
+        >
+          <span
+            aria-hidden="true"
+            class={`h-1 w-1 shrink-0 rounded-full bg-accent transition-transform duration-300 ${isActive(link.href) ? 'scale-100' : 'scale-0'}`}
+          />
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
+</aside>

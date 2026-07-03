@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+
+  return tags.map((tag) => ({
+    params: { tag },
+    props: {
+      posts: posts
+        .filter((post) => post.data.tags.includes(tag))
+        .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+    },
+  }));
+}
+
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+
+const formatDate = (date: Date) => date.toISOString().slice(0, 10).replaceAll('-', '.');
+---
+
+<Layout title={`#${tag}`} description={`Posts tagged #${tag}.`}>
+  <a
+    href="/blog"
+    class="font-mono text-xs tracking-wider text-foreground-muted uppercase transition-colors hover:text-accent"
+  >
+    &larr; All posts
+  </a>
+  <h1 class="mt-4 font-display text-3xl text-foreground">#{tag}</h1>
+
+  <ul class="mt-10 divide-y divide-rule">
+    {
+      posts.map((post) => (
+        <li class="py-6">
+          <a href={`/blog/${post.id}`} class="group block">
+            <span class="font-mono text-xs text-foreground-muted">
+              {formatDate(post.data.date)}
+            </span>
+            <h2 class="mt-1 font-display text-xl text-foreground transition-colors group-hover:text-accent">
+              {post.data.title}
+            </h2>
+            <p class="mt-1 text-sm text-foreground-muted">{post.data.description}</p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>
