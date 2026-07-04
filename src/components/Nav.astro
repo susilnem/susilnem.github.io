@@ -1,5 +1,5 @@
 ---
-const avatarUrl = 'https://github.com/susilnem.png?size=80';
+const avatarUrl = 'https://avatars.githubusercontent.com/u/61832278?s=80';
 
 const links = [
   { href: '/', label: 'home' },
@@ -7,7 +7,17 @@ const links = [
   { href: '/notebook/topics', label: 'topics' },
 ];
 
-const path = Astro.url.pathname;
+// Astro's static build always emits `/about/index.html`, so `Astro.url.pathname`
+// here is "/about/" (trailing slash) even though the route is defined without one.
+// GitHub Pages also 301-redirects bare paths ("/about") to their trailing-slash
+// form, and the client-side router (fetch follows redirects) then pushes that
+// redirected URL into history. Normalizing away a trailing slash before
+// comparing keeps both the server-rendered and client-side active state correct.
+function normalizePath(p: string) {
+  return p !== '/' && p.endsWith('/') ? p.slice(0, -1) : p;
+}
+
+const path = normalizePath(Astro.url.pathname);
 
 function isActive(href: string) {
   if (href === '/') return path === '/';
@@ -67,6 +77,15 @@ function isActive(href: string) {
     if (window.__navDotBound) return;
     window.__navDotBound = true;
 
+    // Kept in sync with the server-side isActive()/normalizePath() above: the
+    // client can land on a trailing-slash URL (Astro's own canonical URLs, or a
+    // GitHub Pages 301 redirect from "/about" to "/about/" that fetch() follows
+    // and the router then pushes into history) even though hrefs here have no
+    // trailing slash.
+    function normalizePath(p) {
+      return p !== '/' && p.endsWith('/') ? p.slice(0, -1) : p;
+    }
+
     function isActive(href, path) {
       if (href === '/') return path === '/';
       if (href === '/about') return path === '/about';
@@ -79,7 +98,7 @@ function isActive(href: string) {
       const dot = document.getElementById('nav-dot');
       if (!nav || !dot) return;
 
-      const path = window.location.pathname;
+      const path = normalizePath(window.location.pathname);
       let activeLink = null;
 
       for (const link of nav.querySelectorAll('a[data-href]')) {
