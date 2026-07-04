@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="About"
+  description="Software engineer writing about systems, infrastructure, and the internals of the things I build with."
+>
+  <section>
+    <p class="font-mono text-xs tracking-wider text-foreground-muted uppercase">
+      sushil@nepal:~$ whoami
+    </p>
+    <h1 class="mt-2 font-display text-4xl font-extrabold text-foreground">Sushil Tiwari</h1>
+
+    <dl class="mt-8 space-y-4 rounded-md border border-rule bg-surface-panel p-5 font-mono text-sm">
+      <div>
+        <dt class="text-accent-2">$ role</dt>
+        <dd class="mt-1 text-foreground">Software engineer, based in Nepal</dd>
+      </div>
+      <div>
+        <dt class="text-accent-2">$ current</dt>
+        <dd class="mt-1 text-foreground">
+          Working at{' '}
+          <a
+            href="https://togglecorp.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-accent underline underline-offset-2 transition-colors hover:text-foreground"
+            >Togglecorp</a
+          >
+        </dd>
+      </div>
+      <div>
+        <dt class="text-accent-2">$ focus</dt>
+        <dd class="mt-1 text-foreground">
+          APIs, data pipelines, and the infrastructure that keeps them running
+        </dd>
+      </div>
+      <div>
+        <dt class="text-accent-2">$ now</dt>
+        <dd class="mt-1 text-foreground">
+          Digging into Kubernetes and data engineering.{' '}
+          <span class="caret text-accent" aria-hidden="true">█</span>
+        </dd>
+      </div>
+    </dl>
+  </section>
+</Layout>

@@ -1,31 +1,56 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 ---
 
 <Layout
   title="Sushil Tiwari"
-  description="Software engineer writing about systems, infrastructure, and the internals of the things I build with."
+  description="Notebook of notes, writing, findings, and experiments on systems and backend engineering."
 >
-  <section>
-    <h1 class="font-display text-4xl text-foreground">Sushil Tiwari</h1>
-    <div class="mt-6 space-y-4 text-foreground/90">
-      <p>
-        I'm a software engineer based in Nepal, currently working at <a
-          href="https://togglecorp.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-accent underline underline-offset-2 transition-colors hover:text-foreground"
-          >Togglecorp</a
-        >.
-      </p>
-      <p>
-        I spend most of my time working close to the systems layer: APIs, data, and the
-        infrastructure that keeps them running.
-      </p>
-      <p>
-        I write here about what I learn along the way: systems, infrastructure, and the internals of
-        the things I build with.
-      </p>
-    </div>
-  </section>
+  <h1 class="font-display text-3xl text-foreground">Notebook</h1>
+  <p class="mt-2 font-mono text-xs text-foreground-muted">
+    All my notes, writing, findings, and experiments.
+  </p>
+
+  <ul class="mt-8 divide-y divide-rule">
+    {
+      posts.map((post) => (
+        <li class="py-6">
+          <a href={`/notebook/${post.id}`} class="group block">
+            <span class="font-mono text-xs text-foreground-muted">
+              {formatDate(post.data.date)}
+            </span>
+            <h2 class="mt-1 font-display text-xl text-foreground transition-colors group-hover:text-accent">
+              {post.data.title}
+            </h2>
+          </a>
+          {post.data.tags.length > 0 && (
+            <div class="mt-2 flex flex-wrap gap-3">
+              {post.data.tags.map((tag) => (
+                <a
+                  href={`/notebook/topics/${tag}`}
+                  class="font-mono text-xs text-foreground-muted transition-colors hover:text-accent"
+                >
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+
+  {
+    posts.length === 0 && (
+      <p class="mt-10 text-sm text-foreground-muted">No notes yet — the first one's coming soon.</p>
+    )
+  }
 </Layout>

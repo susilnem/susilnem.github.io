@@ -21,7 +21,7 @@
   "dependencies": {
     "@astrojs/mdx": "^7.0.2",
     "@astrojs/rss": "^4.0.19",
-    "@fontsource/fraunces": "^5.2.9",
+    "@astrojs/sitemap": "^3.7.3",
     "@fontsource/ibm-plex-mono": "^5.2.7",
     "@fontsource/jetbrains-mono": "^5.2.8",
     "@fontsource/source-serif-4": "^5.2.9",

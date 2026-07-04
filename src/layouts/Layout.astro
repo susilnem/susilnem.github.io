@@ -3,7 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
+import ThemePicker from '../components/ThemePicker.astro';
 
 interface Props {
   title: string;
@@ -12,6 +12,8 @@ interface Props {
 
 const { title, description } = Astro.props;
 const pageTitle = title === 'Sushil Tiwari' ? title : `${title} · Sushil Tiwari`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImage = 'https://github.com/susilnem.png?size=512';
 ---
 
 <!doctype html>
@@ -22,25 +24,50 @@ const pageTitle = title === 'Sushil Tiwari' ? title : `${title} · Sushil Tiwari
     <link rel="icon" href="https://github.com/susilnem.png?size=64" type="image/png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title="Sushil Tiwari" href="/rss.xml" />
+    <link rel="canonical" href={canonicalURL} />
     <meta name="description" content={description} />
     <title>{pageTitle}</title>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <ClientRouter />
     <script is:inline>
+      const VALID_THEMES = [
+        'catppuccin-mocha',
+        'catppuccin-latte',
+        'tokyonight-night',
+        'tokyonight-day',
+        'gruvbox-dark',
+        'gruvbox-light',
+      ];
       function applyTheme() {
         const stored = localStorage.getItem('theme');
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('dark', stored ? stored === 'dark' : prefersDark);
+        const theme =
+          stored && VALID_THEMES.includes(stored)
+            ? stored
+            : prefersDark
+              ? 'catppuccin-mocha'
+              : 'catppuccin-latte';
+        document.documentElement.setAttribute('data-theme', theme);
       }
       applyTheme();
       document.addEventListener('astro:after-swap', applyTheme);
     </script>
   </head>
   <body class="flex min-h-screen flex-col justify-center">
-    <div class="fixed top-5 right-6 z-50" transition:persist transition:name="theme-toggle">
-      <ThemeToggle />
+    <div class="fixed top-5 right-6 z-50" transition:persist transition:name="theme-picker">
+      <ThemePicker />
     </div>
     <div class="mx-auto flex w-full max-w-[53rem] flex-col gap-8 px-4 py-16 lg:flex-row lg:gap-12">
-      <Nav transition:persist />
+      <Nav />
       <div class="flex max-w-2xl min-w-0 flex-1 flex-col lg:ml-44">
         <main class="flex-1">
           <slot />

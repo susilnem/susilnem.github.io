@@ -2,18 +2,17 @@
 const avatarUrl = 'https://github.com/susilnem.png?size=80';
 
 const links = [
-  { href: '/', label: 'Home' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/blog/tags', label: 'Tags' },
+  { href: '/', label: 'home' },
+  { href: '/about', label: 'about' },
+  { href: '/notebook/topics', label: 'topics' },
 ];
 
 const path = Astro.url.pathname;
 
 function isActive(href: string) {
   if (href === '/') return path === '/';
-  if (href === '/blog/tags') return path.startsWith('/blog/tags');
-  if (href === '/blog')
-    return path === '/blog' || (path.startsWith('/blog/') && !path.startsWith('/blog/tags'));
+  if (href === '/about') return path === '/about';
+  if (href === '/notebook/topics') return path.startsWith('/notebook/topics');
   return false;
 }
 ---
@@ -27,26 +26,82 @@ function isActive(href: string) {
       alt="Sushil Tiwari"
       width={40}
       height={40}
-      class="rounded-full"
+      class="rounded-full grayscale"
       loading="lazy"
     />
   </a>
   <nav
-    class="flex flex-row items-center gap-5 font-body text-xs tracking-wider uppercase lg:flex-col lg:items-center lg:gap-4"
+    id="site-nav"
+    aria-label="Site"
+    class="relative flex flex-row items-center gap-1.5 font-mono text-xs lg:flex-col lg:items-stretch lg:gap-1"
   >
+    <span
+      id="nav-dot"
+      aria-hidden="true"
+      class="pointer-events-none absolute size-1.5 rounded-full bg-accent opacity-0 transition-[transform,opacity] duration-300 ease-out"
+    ></span>
     {
       links.map((link) => (
         <a
           href={link.href}
-          class={`flex shrink-0 items-center gap-2 ${isActive(link.href) ? 'text-accent' : 'text-foreground-muted transition-colors hover:text-foreground'}`}
+          data-href={link.href}
+          class={`shrink-0 rounded py-1 pr-1.5 pl-4 transition-colors ${
+            isActive(link.href)
+              ? 'text-accent'
+              : 'text-foreground-muted transition-colors hover:text-foreground'
+          }`}
         >
-          <span
-            aria-hidden="true"
-            class={`h-1 w-1 shrink-0 rounded-full bg-accent transition-transform duration-300 ${isActive(link.href) ? 'scale-100' : 'scale-0'}`}
-          />
           {link.label}
         </a>
       ))
     }
   </nav>
 </aside>
+
+<script is:inline>
+  (function () {
+    // Astro's router skips re-running this identical inline script on every
+    // client-side navigation, so this binds once and re-queries the live DOM
+    // on every page-load event instead of caching references up front.
+    if (window.__navDotBound) return;
+    window.__navDotBound = true;
+
+    function isActive(href, path) {
+      if (href === '/') return path === '/';
+      if (href === '/about') return path === '/about';
+      if (href === '/notebook/topics') return path.startsWith('/notebook/topics');
+      return false;
+    }
+
+    function update() {
+      const nav = document.getElementById('site-nav');
+      const dot = document.getElementById('nav-dot');
+      if (!nav || !dot) return;
+
+      const path = window.location.pathname;
+      let activeLink = null;
+
+      for (const link of nav.querySelectorAll('a[data-href]')) {
+        const active = isActive(link.dataset.href, path);
+        link.classList.toggle('text-accent', active);
+        link.classList.toggle('text-foreground-muted', !active);
+        if (active) activeLink = link;
+      }
+
+      if (!activeLink) {
+        dot.style.opacity = '0';
+        return;
+      }
+
+      const navRect = nav.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      const x = linkRect.left - navRect.left + 5;
+      const y = linkRect.top - navRect.top + linkRect.height / 2;
+      dot.style.transform = `translate(${x}px, ${y}px) translateY(-50%)`;
+      dot.style.opacity = '1';
+    }
+
+    window.addEventListener('resize', update);
+    document.addEventListener('astro:page-load', update);
+  })();
+</script>

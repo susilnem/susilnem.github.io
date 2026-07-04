@@ -1,55 +1,104 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
-/* Fraunces — display, headings only */
-@import '@fontsource/fraunces/400.css';
-@import '@fontsource/fraunces/400-italic.css';
-@import '@fontsource/fraunces/600.css';
+/* JetBrains Mono — display, UI chrome, nav, statusline */
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/jetbrains-mono/800.css';
 
-/* Source Serif 4 — body prose */
+/* Source Serif 4 — long-form prose only, kept readable at length */
 @import '@fontsource/source-serif-4/400.css';
 @import '@fontsource/source-serif-4/400-italic.css';
 @import '@fontsource/source-serif-4/600.css';
 
-/* Mono fallbacks — nav, dates, tags, code (Berkeley Mono / SF Mono are local-only, these are the self-hosted fallback) */
-@import '@fontsource/jetbrains-mono/400.css';
-@import '@fontsource/jetbrains-mono/500.css';
+/* IBM Plex Mono — secondary mono fallback */
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
-  --font-display: 'Fraunces', ui-serif, serif;
+  --font-display: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
   --font-body: 'Source Serif 4', ui-serif, serif;
   --font-mono:
-    'Berkeley Mono', SFMono-Regular, 'SF Mono', 'JetBrains Mono', 'IBM Plex Mono', ui-monospace,
+    'JetBrains Mono', 'Berkeley Mono', SFMono-Regular, 'SF Mono', 'IBM Plex Mono', ui-monospace,
     monospace;
 
-  /* semantic tokens that flip with .dark, see :root / .dark below */
+  /* semantic tokens, redefined per [data-theme] below */
   --color-surface: var(--surface);
+  --color-surface-panel: var(--surface-panel);
   --color-foreground: var(--foreground);
   --color-foreground-muted: var(--foreground-muted);
   --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
   --color-rule: var(--rule);
 }
 
-:root {
-  color-scheme: light;
-  --surface: #f5ebdd;
-  --foreground: #3b2a20;
-  --foreground-muted: #8b7360;
-  --accent: #a9744f;
-  --rule: #e3d3be;
+/* Catppuccin Mocha — dark, default */
+:root,
+[data-theme='catppuccin-mocha'] {
+  color-scheme: dark;
+  --surface: #1e1e2e;
+  --surface-panel: #181825;
+  --foreground: #cdd6f4;
+  --foreground-muted: #a6adc8;
+  --accent: #cba6f7;
+  --accent-2: #89b4fa;
+  --rule: #313244;
 }
 
-.dark {
+[data-theme='catppuccin-latte'] {
+  color-scheme: light;
+  --surface: #eff1f5;
+  --surface-panel: #e6e9ef;
+  --foreground: #4c4f69;
+  --foreground-muted: #6c6f85;
+  --accent: #8839ef;
+  --accent-2: #1e66f5;
+  --rule: #ccd0da;
+}
+
+[data-theme='tokyonight-night'] {
   color-scheme: dark;
-  --surface: #241a14;
-  --foreground: #f0e4d3;
-  --foreground-muted: #a98f76;
-  --accent: #d9a066;
-  --rule: #3a2c21;
+  --surface: #1a1b26;
+  --surface-panel: #16161e;
+  --foreground: #a9b1d6;
+  --foreground-muted: #565f89;
+  --accent: #7aa2f7;
+  --accent-2: #bb9af7;
+  --rule: #292e42;
+}
+
+[data-theme='tokyonight-day'] {
+  color-scheme: light;
+  --surface: #e1e2e7;
+  --surface-panel: #d5d6db;
+  --foreground: #343b58;
+  --foreground-muted: #9699a3;
+  --accent: #2e7de9;
+  --accent-2: #9854f1;
+  --rule: #c4c8da;
+}
+
+[data-theme='gruvbox-dark'] {
+  color-scheme: dark;
+  --surface: #282828;
+  --surface-panel: #3c3836;
+  --foreground: #ebdbb2;
+  --foreground-muted: #a89984;
+  --accent: #fe8019;
+  --accent-2: #83a598;
+  --rule: #504945;
+}
+
+[data-theme='gruvbox-light'] {
+  color-scheme: light;
+  --surface: #fbf1c7;
+  --surface-panel: #ebdbb2;
+  --foreground: #3c3836;
+  --foreground-muted: #7c6f64;
+  --accent: #d65d0e;
+  --accent-2: #076678;
+  --rule: #d5c4a1;
 }
 
 .prose {
@@ -67,6 +116,14 @@
   font-family: var(--font-body);
 }
 
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
 .prose :not(pre) > code {
   font-family: var(--font-mono);
   font-weight: 500;
@@ -76,6 +133,7 @@
   padding: 0;
   border-radius: 0.375rem;
   border: 1px solid var(--rule);
+  background: var(--surface-panel);
 }
 
 .prose pre code {
@@ -116,4 +174,19 @@ a {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.caret {
+  animation: caret-blink 1s step-end infinite;
 }

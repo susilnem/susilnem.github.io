@@ -1,0 +1,86 @@
+---
+const themes = [
+  { id: 'catppuccin-mocha', label: 'Catppuccin Mocha', swatch: ['#1e1e2e', '#cba6f7', '#89b4fa'] },
+  { id: 'catppuccin-latte', label: 'Catppuccin Latte', swatch: ['#eff1f5', '#8839ef', '#1e66f5'] },
+  { id: 'tokyonight-night', label: 'Tokyo Night', swatch: ['#1a1b26', '#7aa2f7', '#bb9af7'] },
+  { id: 'tokyonight-day', label: 'Tokyo Night Day', swatch: ['#e1e2e7', '#2e7de9', '#9854f1'] },
+  { id: 'gruvbox-dark', label: 'Gruvbox Dark', swatch: ['#282828', '#fe8019', '#83a598'] },
+  { id: 'gruvbox-light', label: 'Gruvbox Light', swatch: ['#fbf1c7', '#d65d0e', '#076678'] },
+];
+---
+
+<details id="theme-picker" class="relative">
+  <summary
+    class="grid size-8 cursor-pointer list-none place-items-center rounded-full font-mono text-xs text-foreground-muted transition-colors hover:text-accent [&::-webkit-details-marker]:hidden"
+    aria-label="Choose colorscheme"
+  >
+    :#
+  </summary>
+  <div
+    class="absolute top-full right-0 z-10 mt-2 w-56 rounded-md border border-rule bg-surface-panel p-1 font-mono shadow-lg"
+  >
+    <p class="px-2 py-1.5 text-[10px] tracking-widest text-foreground-muted uppercase">
+      :colorscheme
+    </p>
+    <ul>
+      {
+        themes.map((theme) => (
+          <li>
+            <button
+              type="button"
+              data-theme-choice={theme.id}
+              class="theme-choice flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-surface hover:text-accent"
+            >
+              <span class="flex shrink-0 gap-0.5" aria-hidden="true">
+                {theme.swatch.map((color) => (
+                  <span class="size-2 rounded-full" style={`background:${color}`} />
+                ))}
+              </span>
+              <span class="flex-1">{theme.label}</span>
+              <span class="theme-cursor caret hidden text-accent" aria-hidden="true">
+                █
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</details>
+
+<script is:inline>
+  (function () {
+    const details = document.getElementById('theme-picker');
+
+    function updateActive(id) {
+      details.querySelectorAll('.theme-choice').forEach((btn) => {
+        const cursor = btn.querySelector('.theme-cursor');
+        cursor.classList.toggle('hidden', btn.dataset.themeChoice !== id);
+      });
+    }
+
+    function setTheme(id) {
+      document.documentElement.setAttribute('data-theme', id);
+      localStorage.setItem('theme', id);
+      updateActive(id);
+      details.removeAttribute('open');
+    }
+
+    details.querySelectorAll('.theme-choice').forEach((btn) => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.themeChoice));
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!details.contains(event.target)) details.removeAttribute('open');
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') details.removeAttribute('open');
+    });
+
+    updateActive(document.documentElement.getAttribute('data-theme'));
+    document.addEventListener('astro:after-swap', () => {
+      updateActive(document.documentElement.getAttribute('data-theme'));
+    });
+  })();
+</script>

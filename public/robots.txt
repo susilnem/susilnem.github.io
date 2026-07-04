@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sushiltiwari.com.np/sitemap-index.xml
+Sitemap: https://susiltiwari.com.np/sitemap-index.xml
