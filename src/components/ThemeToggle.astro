@@ -1,0 +1,67 @@
+---
+
+---
+
+<button
+  id="mode-toggle"
+  type="button"
+  aria-label="Switch between light and dark mode"
+  class="grid size-8 cursor-pointer place-items-center rounded-full text-foreground-muted transition-colors hover:text-accent"
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    class="icon-sun hidden size-4"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path
+      d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+    ></path>
+  </svg>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    class="icon-moon size-4"
+  >
+    <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"></path>
+  </svg>
+</button>
+
+<script is:inline>
+  (function () {
+    if (window.__modeToggleBound) return;
+    window.__modeToggleBound = true;
+
+    function currentMode() {
+      const info = window.__theme.familyAndModeOf(window.__theme.resolveTheme());
+      return info?.mode ?? window.__theme.systemMode();
+    }
+
+    function updateIcon() {
+      const btn = document.getElementById('mode-toggle');
+      if (!btn) return;
+      const dark = currentMode() === 'dark';
+      btn.querySelector('.icon-sun')?.classList.toggle('hidden', !dark);
+      btn.querySelector('.icon-moon')?.classList.toggle('hidden', dark);
+    }
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('#mode-toggle')) return;
+
+      const info = window.__theme.familyAndModeOf(window.__theme.resolveTheme());
+      const family = info?.family ?? 'catppuccin';
+      const nextMode = info?.mode === 'dark' ? 'light' : 'dark';
+      window.__theme.setTheme(window.__theme.FAMILY_THEMES[family][nextMode]);
+    });
+
+    updateIcon();
+    document.addEventListener('astro:page-load', updateIcon);
+    document.addEventListener('theme:change', updateIcon);
+  })();
+</script>

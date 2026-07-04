@@ -4,6 +4,7 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ThemePicker from '../components/ThemePicker.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 
 interface Props {
   title: string;
@@ -39,31 +40,68 @@ const ogImage = 'https://github.com/susilnem.png?size=512';
     <meta name="twitter:image" content={ogImage} />
     <ClientRouter />
     <script is:inline>
-      const VALID_THEMES = [
-        'catppuccin-mocha',
-        'catppuccin-latte',
-        'tokyonight-night',
-        'tokyonight-day',
-        'gruvbox-dark',
-        'gruvbox-light',
-      ];
-      function applyTheme() {
-        const stored = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const theme =
-          stored && VALID_THEMES.includes(stored)
-            ? stored
-            : prefersDark
-              ? 'catppuccin-mocha'
-              : 'catppuccin-latte';
-        document.documentElement.setAttribute('data-theme', theme);
+      // A theme = a family (color palette) crossed with a mode (dark/light).
+      // The family picker sets the family; the mode toggle sets the mode;
+      // together they resolve to one of the 6 concrete themes below.
+      const FAMILY_THEMES = {
+        catppuccin: { dark: 'catppuccin-mocha', light: 'catppuccin-latte' },
+        tokyonight: { dark: 'tokyonight-night', light: 'tokyonight-day' },
+        gruvbox: { dark: 'gruvbox-dark', light: 'gruvbox-light' },
+      };
+      const VALID_THEMES = Object.values(FAMILY_THEMES).flatMap((m) => [m.dark, m.light]);
+      const systemQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function familyAndModeOf(theme) {
+        for (const [family, modes] of Object.entries(FAMILY_THEMES)) {
+          if (modes.dark === theme) return { family, mode: 'dark' };
+          if (modes.light === theme) return { family, mode: 'light' };
+        }
+        return null;
       }
+
+      function systemMode() {
+        return systemQuery.matches ? 'dark' : 'light';
+      }
+
+      // no stored theme means "follow the system" for both family and mode
+      function resolveTheme() {
+        const stored = localStorage.getItem('theme');
+        if (stored && VALID_THEMES.includes(stored)) return stored;
+        return FAMILY_THEMES.catppuccin[systemMode()];
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', resolveTheme());
+      }
+
+      function setTheme(id) {
+        localStorage.setItem('theme', id);
+        applyTheme();
+        document.dispatchEvent(new CustomEvent('theme:change'));
+      }
+
+      // exposed so ThemePicker / ThemeToggle can read and change the theme
+      window.__theme = { FAMILY_THEMES, familyAndModeOf, systemMode, resolveTheme, setTheme };
+
       applyTheme();
       document.addEventListener('astro:after-swap', applyTheme);
+
+      // no explicit choice yet -> keep following the OS setting live
+      systemQuery.addEventListener('change', () => {
+        if (!localStorage.getItem('theme')) {
+          applyTheme();
+          document.dispatchEvent(new CustomEvent('theme:change'));
+        }
+      });
     </script>
   </head>
   <body class="flex min-h-screen flex-col justify-center">
-    <div class="fixed top-5 right-6 z-50" transition:persist transition:name="theme-picker">
+    <div
+      class="fixed top-5 right-6 z-50 flex items-center gap-1"
+      transition:persist
+      transition:name="theme-picker"
+    >
+      <ThemeToggle />
       <ThemePicker />
     </div>
     <div class="mx-auto flex w-full max-w-[53rem] flex-col gap-8 px-4 py-16 lg:flex-row lg:gap-12">

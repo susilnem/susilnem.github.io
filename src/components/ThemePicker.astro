@@ -50,37 +50,41 @@ const themes = [
 
 <script is:inline>
   (function () {
-    const details = document.getElementById('theme-picker');
+    // Astro's router skips re-running this identical inline script on every
+    // client-side navigation, and the persisted wrapper isn't reliably the
+    // same DOM node either, so this binds once via delegation on `document`
+    // and re-queries the live DOM on every use instead of caching elements.
+    if (window.__themePickerBound) return;
+    window.__themePickerBound = true;
 
-    function updateActive(id) {
-      details.querySelectorAll('.theme-choice').forEach((btn) => {
-        const cursor = btn.querySelector('.theme-cursor');
-        cursor.classList.toggle('hidden', btn.dataset.themeChoice !== id);
+    function updateActive() {
+      const id = window.__theme.resolveTheme();
+      document.querySelectorAll('#theme-picker .theme-choice').forEach((btn) => {
+        btn
+          .querySelector('.theme-cursor')
+          ?.classList.toggle('hidden', btn.dataset.themeChoice !== id);
       });
     }
 
-    function setTheme(id) {
-      document.documentElement.setAttribute('data-theme', id);
-      localStorage.setItem('theme', id);
-      updateActive(id);
-      details.removeAttribute('open');
-    }
-
-    details.querySelectorAll('.theme-choice').forEach((btn) => {
-      btn.addEventListener('click', () => setTheme(btn.dataset.themeChoice));
-    });
-
     document.addEventListener('click', (event) => {
-      if (!details.contains(event.target)) details.removeAttribute('open');
+      const choice = event.target.closest('#theme-picker .theme-choice');
+      if (choice) {
+        window.__theme.setTheme(choice.dataset.themeChoice);
+        document.getElementById('theme-picker')?.removeAttribute('open');
+        return;
+      }
+
+      if (!event.target.closest('#theme-picker')) {
+        document.getElementById('theme-picker')?.removeAttribute('open');
+      }
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') details.removeAttribute('open');
+      if (event.key === 'Escape') document.getElementById('theme-picker')?.removeAttribute('open');
     });
 
-    updateActive(document.documentElement.getAttribute('data-theme'));
-    document.addEventListener('astro:after-swap', () => {
-      updateActive(document.documentElement.getAttribute('data-theme'));
-    });
+    updateActive();
+    document.addEventListener('astro:page-load', updateActive);
+    document.addEventListener('theme:change', updateActive);
   })();
 </script>

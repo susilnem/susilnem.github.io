@@ -9,6 +9,13 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://susiltiwari.com.np',
 
+  // Nav is a persistent sidebar on every page, so hovering a link before
+  // clicking is the common case — prefetch its HTML on hover to cut
+  // perceived navigation latency. Low complexity: one flag, no extra code.
+  prefetch: {
+    defaultStrategy: 'hover',
+  },
+
   vite: {
     plugins: [tailwindcss()],
   },
