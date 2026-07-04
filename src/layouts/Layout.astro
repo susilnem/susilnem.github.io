@@ -105,7 +105,7 @@ const ogImage = 'https://github.com/susilnem.png?size=512';
       <ThemePicker />
     </div>
     <div class="mx-auto flex w-full max-w-[53rem] flex-col gap-8 px-4 py-16 lg:flex-row lg:gap-12">
-      <Nav />
+      <Nav transition:persist transition:name="site-nav" />
       <div class="flex max-w-2xl min-w-0 flex-1 flex-col lg:ml-44">
         <main class="flex-1">
           <slot />
