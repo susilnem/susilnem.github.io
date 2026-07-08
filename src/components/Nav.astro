@@ -28,9 +28,9 @@ function isActive(href: string) {
 ---
 
 <aside
-  class="flex w-full shrink-0 flex-row items-center gap-5 overflow-x-auto pb-1 lg:fixed lg:top-1/2 lg:left-[calc(50%_-_25.5rem)] lg:w-32 lg:-translate-y-1/2 lg:flex-col lg:items-center lg:gap-4 lg:overflow-visible lg:pb-0"
+  class="flex w-full shrink-0 flex-row items-center gap-5 overflow-x-auto pb-1 lg:fixed lg:top-41 lg:left-[calc(50%_-_25.5rem)] lg:w-32 lg:flex-col lg:items-center lg:gap-4 lg:overflow-visible lg:pb-0"
 >
-  <a href="/" class="relative flex shrink-0 justify-center lg:-top-3 lg:w-full">
+  <a href="/" class="relative flex shrink-0 justify-center lg:w-full">
     <img
       src={avatarUrl}
       alt="Sushil Tiwari"
@@ -49,17 +49,18 @@ function isActive(href: string) {
     <span
       id="nav-dot"
       aria-hidden="true"
-      class="pointer-events-none absolute size-1.5 rounded-full bg-accent opacity-0 transition-[transform,opacity] duration-300 ease-out"
+      class="pointer-events-none absolute top-0 left-0 size-1.5 rounded-full bg-accent opacity-0 transition-[transform,opacity] duration-300 ease-spring"
     ></span>
     {
       links.map((link) => (
         <a
           href={link.href}
           data-href={link.href}
-          class={`shrink-0 rounded py-1 pr-1.5 pl-4 transition-colors ${
+          aria-current={isActive(link.href) ? 'page' : undefined}
+          class={`shrink-0 rounded py-1 pr-1.5 pl-4 transition-[color,background-color,transform] active:scale-[0.97] ${
             isActive(link.href)
               ? 'text-accent'
-              : 'text-foreground-muted transition-colors hover:text-foreground'
+              : 'text-foreground-muted hover:bg-surface-panel/70 hover:text-foreground'
           }`}
         >
           {link.label}
@@ -105,7 +106,12 @@ function isActive(href: string) {
         const active = isActive(link.dataset.href, path);
         link.classList.toggle('text-accent', active);
         link.classList.toggle('text-foreground-muted', !active);
-        if (active) activeLink = link;
+        if (active) {
+          link.setAttribute('aria-current', 'page');
+          activeLink = link;
+        } else {
+          link.removeAttribute('aria-current');
+        }
       }
 
       if (!activeLink) {
@@ -121,7 +127,21 @@ function isActive(href: string) {
       dot.style.opacity = '1';
     }
 
-    window.addEventListener('resize', update);
+    // Coalesce rapid resize events into a single layout read/write per frame
+    // instead of running getBoundingClientRect synchronously on every event.
+    let resizeFrame = null;
+    function scheduleUpdate() {
+      if (resizeFrame !== null) return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = null;
+        update();
+      });
+    }
+
+    window.addEventListener('resize', scheduleUpdate);
     document.addEventListener('astro:page-load', update);
+    // JetBrains Mono can finish loading after the dot's initial position is
+    // computed, shifting link widths; re-sync once webfonts have settled.
+    document.fonts?.ready?.then(update);
   })();
 </script>
