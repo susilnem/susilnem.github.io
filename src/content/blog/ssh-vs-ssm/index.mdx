@@ -90,13 +90,13 @@ aws ssm start-session --target <instance-id> --region <region>
 
 ## Why SSM is better
 
-|                       | SSH            | SSM                  |
-| --------------------- | -------------- | -------------------- |
-| Port open on server   | 22             | none                 |
-| Login with            | SSH key file   | my AWS login         |
-| Works from anywhere   | only allowed IPs | yes                |
-| Who logged in, logged | no             | yes, with my name    |
-| Keys to share or lose | yes            | no                   |
+|                       | SSH              | SSM               |
+| --------------------- | ---------------- | ----------------- |
+| Port open on server   | 22               | none              |
+| Login with            | SSH key file     | my AWS login      |
+| Works from anywhere   | only allowed IPs | yes               |
+| Who logged in, logged | no               | yes, with my name |
+| Keys to share or lose | yes              | no                |
 
 The big one for me: nothing on the server is listening for logins, so there's nothing to attack.
 
@@ -104,4 +104,4 @@ The big one for me: nothing on the server is listening for logins, so there's no
 
 - **Wrong region.** My CLI profile defaulted to a different region than the server. AWS couldn't find the instance and said `TargetNotConnected`. Adding `--region` fixed it.
 - **Role added after boot.** The agent started before the server had its role, so it got refused. Restarting the agent fixed it: `sudo snap restart amazon-ssm-agent`. On a new server that has the role from the start, this doesn't happen.
-- **Two policies on one role.** The trust policy says *who* can use the role (EC2). The permission policy says *what* it can do (SSM). I mixed these up at first.
+- **Two policies on one role.** The trust policy says _who_ can use the role (EC2). The permission policy says _what_ it can do (SSM). I mixed these up at first.
