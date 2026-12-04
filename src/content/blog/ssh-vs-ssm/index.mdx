@@ -1,0 +1,107 @@
+---
+title: 'SSH vs SSM: getting into an EC2 server'
+description: 'Notes on logging in to an EC2 instance with SSM instead of SSH, and why I closed port 22.'
+date: 2026-12-04
+tags: ['aws', 'notes']
+---
+
+I came across this while setting up an EC2 server running Docker. I was logging in with SSH, then moved to SSM Session Manager and closed port 22. Adding some quick notes here.
+
+## SSH
+
+With SSH, my laptop connects straight to the server.
+
+```
+laptop (ssh) ──▶ port 22 ──▶ server
+```
+
+To make it work I needed:
+
+- port 22 open in the security group
+- a public IP on the server
+- my SSH key on the server
+
+I only allowed port 22 from my office IP, so it was fairly safe. But the door was still open, and I couldn't get in from home.
+
+## SSM
+
+With SSM, the server makes the connection, not me. A small program on the server, the SSM agent, calls out to AWS and keeps that line open. When I want a shell, I ask AWS, and AWS sends me down that line.
+
+```
+server (SSM agent) ──▶ AWS SSM      "I'm here"
+laptop ──▶ AWS SSM ──▶ server       "open a shell"
+```
+
+Nothing comes in to the server. It only talks out.
+
+## What the server needs
+
+The SSM agent has to prove who it is when it calls AWS. That's an IAM role:
+
+1. **Role**: an identity that only EC2 can use
+2. **Policy**: `AmazonSSMManagedInstanceCore`, which lets it talk to SSM
+3. **Instance profile**: the wrapper EC2 needs to hold a role
+4. **Attach it** to the instance
+
+In Terraform:
+
+```hcl
+resource "aws_iam_role" "web" {
+  name = "web"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Action    = "sts:AssumeRole"
+      Principal = { Service = "ec2.amazonaws.com" }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "web_ssm" {
+  role       = aws_iam_role.web.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_instance_profile" "web" {
+  name = "web"
+  role = aws_iam_role.web.name
+}
+
+resource "aws_instance" "web" {
+  iam_instance_profile = aws_iam_instance_profile.web.name
+  # ...
+}
+```
+
+Ubuntu images on AWS already have the SSM agent installed.
+
+## What my laptop needs
+
+- the AWS CLI
+- the Session Manager plugin, which shows the live shell
+- a login to AWS (I use SSO)
+
+Then:
+
+```bash
+aws ssm start-session --target <instance-id> --region <region>
+```
+
+## Why SSM is better
+
+|                       | SSH            | SSM                  |
+| --------------------- | -------------- | -------------------- |
+| Port open on server   | 22             | none                 |
+| Login with            | SSH key file   | my AWS login         |
+| Works from anywhere   | only allowed IPs | yes                |
+| Who logged in, logged | no             | yes, with my name    |
+| Keys to share or lose | yes            | no                   |
+
+The big one for me: nothing on the server is listening for logins, so there's nothing to attack.
+
+## Things that tripped me up
+
+- **Wrong region.** My CLI profile defaulted to a different region than the server. AWS couldn't find the instance and said `TargetNotConnected`. Adding `--region` fixed it.
+- **Role added after boot.** The agent started before the server had its role, so it got refused. Restarting the agent fixed it: `sudo snap restart amazon-ssm-agent`. On a new server that has the role from the start, this doesn't happen.
+- **Two policies on one role.** The trust policy says *who* can use the role (EC2). The permission policy says *what* it can do (SSM). I mixed these up at first.
